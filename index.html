@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>UTM Zone Finder</title>
+<style>
+body { font-family: Arial, sans-serif; padding: 20px; }
+input { margin: 5px; padding: 5px; }
+.result { margin-top: 15px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h3>UTM Projection Finder</h3>
+
+Latitude:
+<input type="number" id="lat" step="any"><br>
+
+Longitude:
+<input type="number" id="lon" step="any"><br>
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="result" id="output"></div>
+
+<script>
+function calculate() {
+    let lat = parseFloat(document.getElementById("lat").value);
+    let lon = parseFloat(document.getElementById("lon").value);
+
+    let zone = Math.floor((lon + 180) / 6) + 1;
+
+    let epsg = lat >= 0
+        ? "326" + String(zone).padStart(2,'0')
+        : "327" + String(zone).padStart(2,'0');
+
+    let hemisphere = lat >= 0 ? "N" : "S";
+
+    document.getElementById("output").innerHTML =
+        `Recommended Projection:<br>
+        WGS 1984 UTM Zone ${zone}${hemisphere}<br>
+        EPSG:${epsg}`;
+}
+</script>
+
+</body>
+</html>
