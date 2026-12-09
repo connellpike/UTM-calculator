@@ -1,74 +1,46 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
 <title>UTM Zone Finder</title>
-
 <style>
-body {
-    font-family: Arial, sans-serif;
-    max-width: 600px;
-    margin: 40px auto;
-    padding: 20px;
-}
-
-input {
-    width: 120px;
-    padding: 8px;
-    margin: 5px;
-}
-
-button {
-    padding: 10px 15px;
-    cursor: pointer;
-}
-
-.result {
-    margin-top: 20px;
-    padding: 15px;
-    background: #f3f3f3;
-    border-radius: 5px;
-}
+body { font-family: Arial, sans-serif; padding: 20px; }
+input { margin: 5px; padding: 5px; }
+.result { margin-top: 15px; font-weight: bold; }
 </style>
 </head>
-
 <body>
 
-<h2>UTM Projection Finder</h2>
+<h3>UTM Projection Finder</h3>
 
-<p>Enter your study area's bounding coordinates:</p>
+Latitude:
+<input type="number" id="lat" step="any"><br>
 
-<label>North Latitude</label><br>
-<input type="number" id="north" step="any"><br>
+Longitude:
+<input type="number" id="lon" step="any"><br>
 
-<label>South Latitude</label><br>
-<input type="number" id="south" step="any"><br>
-
-<label>West Longitude</label><br>
-<input type="number" id="west" step="any"><br>
-
-<label>East Longitude</label><br>
-<input type="number" id="east" step="any"><br><br>
-
-<button onclick="findUTM()">Find UTM Zone</button>
+<button onclick="calculate()">Calculate</button>
 
 <div class="result" id="output"></div>
 
 <script>
-function findUTM() {
+function calculate() {
+    let lat = parseFloat(document.getElementById("lat").value);
+    let lon = parseFloat(document.getElementById("lon").value);
 
-    const north = parseFloat(document.getElementById('north').value);
-    const south = parseFloat(document.getElementById('south').value);
-    const west = parseFloat(document.getElementById('west').value);
-    const east = parseFloat(document.getElementById('east').value);
+    let zone = Math.floor((lon + 180) / 6) + 1;
 
-    const centreLon = (west + east) / 2;
-    const centreLat = (north + south) / 2;
+    let epsg = lat >= 0
+        ? "326" + String(zone).padStart(2,'0')
+        : "327" + String(zone).padStart(2,'0');
 
-    const zone = Math.floor((centreLon + 180) / 6) + 1;
+    let hemisphere = lat >= 0 ? "N" : "S";
 
-    const hemisphere = centreLat >= 0 ? 'N' : 'S';
+    document.getElementById("output").innerHTML =
+        `Recommended Projection:<br>
+        WGS 1984 UTM Zone ${zone}${hemisphere}<br>
+        EPSG:${epsg}`;
+}
+</script>
 
-    const epsg = centreLat >= 0
-        ? 32600 + zone
-        : 32700 + zone
+</body>
+</html>
